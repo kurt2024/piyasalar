@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>FinansRadar — Anlık Altın, Dolar & Euro</title>
+  <style>
+    :root {
+      --bg-app: #090d14;
+      --bg-card: #111824;
+      --bg-card-2: #172030;
+      --bg-glass: rgba(9, 13, 20, 0.88);
+      --text: #f8fafc;
+      --text-sec: #94a3b8;
+      --text-mut: #64748b;
+      --border: rgba(148, 163, 184, 0.14);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.14);
+      --accent: #38bdf8;
+      --up: #22c55e;
+      --down: #ef4444;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --nav-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", Inter, sans-serif;
+      user-select: none;
+    }
+
+    /* Android telefon gövde oranı (geniş ekranlarda merkezde 9:19.5 çerçeve) */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-app);
+      box-shadow: 0 0 0 1px var(--border);
+      overflow: hidden;
+    }
+
+    @media (min-width: 540px) and (min-height: 760px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top, #1b2436 0%, #05080d 75%);
+        padding: 14px;
+      }
+      .phone-frame {
+        height: min(920px, calc(100dvh - 28px));
+        aspect-ratio: 9 / 19.5;
+        width: auto;
+        max-width: 100%;
+        border-radius: 34px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    header.top-bar {
+      padding: calc(var(--safe-top) + 12px) 16px 10px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24, #38bdf8);
+      color: #080c12;
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(251, 191, 36, 0.25);
+    }
+
+    .brand-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-sec);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      background: var(--bg-card-2);
+    }
+
+    .icon-btn.active-alert {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    main.content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 24px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    main.content::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    main.content::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 4px;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-sec);
+      margin-bottom: 12px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--up);
+      display: inline-block;
+      margin-right: 6px;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+    }
+
+    .live-dot.loading {
+      background: var(--accent);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-sec);
+      margin: 14px 0 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .rate-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .rate-card.gold-highlight {
+      background: linear-gradient(155deg, #211b0e 0%, var(--bg-card) 75%);
+      border-color: rgba(251, 191, 36, 0.28);
+    }
+
+    .rate-card:active {
+      transform: scale(0.98);
+      background: var(--bg-card-2);
+    }
+
+    .rate-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .rate-code {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .change-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+    }
+
+    .change-up {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    .change-down {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .change-flat {
+      color: var(--text-sec);
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    .rate-val {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .rate-sub {
+      font-size: 11px;
+      color: var(--text-sec);
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 115px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input, .select {
+      width: 100%;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+    }
+
+    .calc-result {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-card-2);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .calc-big {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #090d14;
+      border-color: transparent;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card-2);
+      color: var(--text);
+    }
+
+    .alert-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+
+    .alert-item.triggered {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .del-btn {
+      border: none;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    nav.bottom-nav {
+      height: calc(var(--nav-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-mut);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--gold);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-h) + var(--safe-bottom) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+      max-width: 90%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">₺</div>
+        <div style="min-width:0;">
+          <div class="brand-title">FinansRadar</div>
+          <div class="brand-sub" id="headerSub">Altın, Dolar & Euro · Canlı Takip</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" id="alertPermBtn" title="Bildirim İzni" aria-label="Bildirim İzni">🔔</button>
+        <button class="icon-btn" id="refreshBtn" title="Şimdi Güncelle" aria-label="Şimdi Güncelle">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="mainView"></main>
+
+    <nav class="bottom-nav" aria-label="Alt Menü">
+      <button class="nav-btn active" data-tab="markets" id="tabMarkets">
+        <span style="font-size:18px;">📈</span>
+        <span>Piyasalar</span>
+      </button>
+      <button class="nav-btn" data-tab="calc" id="tabCalc">
+        <span style="font-size:18px;">🧮</span>
+        <span>Çevirici</span>
+      </button>
+      <button class="nav-btn" data-tab="alerts" id="tabAlerts">
+        <span style="font-size:18px;">⏰</span>
+        <span>Alarmlar</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "finansradar_tr_live_v1";
+    const REFRESH_MS = 60 * 1000;
+
+    // İlk açılış veya çevrimdışı durumlar için referans değerler
+    const DEFAULT_RATES = [
+      { id: "USD", name: "Dolar / TL", short: "USD/TRY", unit: "₺", price: 34.85, change: 0.18, source: "Başlangıç" },
+      { id: "EUR", name: "Euro / TL", short: "EUR/TRY", unit: "₺", price: 36.75, change: -0.12, source: "Başlangıç" },
+      { id: "GRAM_ALTIN", name: "Gram Altın", short: "GRAM ALTIN", unit: "₺", price: 2995.00, change: 0.45, isGold: true, source: "Başlangıç" },
+      { id: "CEYREK_ALTIN", name: "Çeyrek Altın", short: "ÇEYREK", unit: "₺", price: 4910.00, change: 0.42, isGold: true, source: "Başlangıç" },
+      { id: "YARIM_ALTIN", name: "Yarım Altın", short: "YARIM", unit: "₺", price: 9820.00, change: 0.40, isGold: true, source: "Başlangıç" },
+      { id: "TAM_ALTIN", name: "Tam Altın", short: "TAM / CUM.", unit: "₺", price: 19620.00, change: 0.38, isGold: true, source: "Başlangıç" },
+      { id: "ONS_ALTIN", name: "Ons Altın", short: "XAU/USD", unit: "$", price: 2674.50, change: 0.26, isGold: true, source: "Başlangıç" }
+    ];
+
+    let state = loadState();
+    let activeTab = "markets";
+    let isLoading = false;
+    let calcAmount = 100;
+    let calcAsset = "GRAM_ALTIN";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            rates: Array.isArray(p.rates) && p.rates.length ? p.rates : DEFAULT_RATES,
+            alerts: Array.isArray(p.alerts) ? p.alerts : [],
+            lastUpdate: p.lastUpdate || null,
+            providerLabel: p.providerLabel || "Yerel önbellek"
+          };
+        }
+      } catch (_) {}
+      return {
+        rates: [...DEFAULT_RATES],
+        alerts: [],
+        lastUpdate: null,
+        providerLabel: "Yerel önbellek"
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+      updateHeader();
+      updateAlertBtn();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function updateAlertBtn() {
+      const btn = document.getElementById("alertPermBtn");
+      if (!("Notification" in window)) return;
+      btn.classList.toggle("active-alert", Notification.permission === "granted");
+    }
+
+    function updateHeader() {
+      const sub = document.getElementById("headerSub");
+      if (isLoading) {
+        sub.textContent = "Piyasalar güncelleniyor...";
+        return;
+      }
+      if (state.lastUpdate) {
+        const t = new Date(state.lastUpdate).toLocaleTimeString("tr-TR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+        sub.textContent = `Güncel: ${t} · ${state.providerLabel}`;
+      } else {
+        sub.textContent = "Altın, Dolar & Euro · Canlı Takip";
+      }
+    }
+
+    function parseNum(v) {
+      if (typeof v === "number") return Number.isFinite(v) ? v : null;
+      if (typeof v !== "string") return null;
+      const cleaned = v.replace(/\s+/g, "").replace(/\./g, "").replace(",", ".").replace(/[^0-9.-]/g, "");
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) && n > 0 ? n : null;
+    }
+
+    async function fetchWithTimeout(url, ms = 6500) {
+      const ctrl = new AbortController();
+      const id = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const r = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(id);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return await r.json();
+      } catch (e) {
+        clearTimeout(id);
+        throw e;
+      }
+    }
+
+    // 1. Birincil Kaynak: Truncgil Finans API (Türkiye altın & döviz)
+    async function tryTruncgil() {
+      const data = await fetchWithTimeout("https://finans.truncgil.com/today.json");
+      const usdObj = data["USD"] || data["ABD DOLARI"];
+      const eurObj = data["EUR"] || data["EURO"];
+      const gramObj = data["gram-altin"] || data["GRAM ALTIN"];
+      const ceyrekObj = data["ceyrek-altin"] || data["ÇEYREK ALTIN"];
+      const yarimObj = data["yarim-altin"] || data["YARIM ALTIN"];
+      const tamObj = data["tam-altin"] || data["TAM ALTIN"];
+      const onsObj = data["ONS"] || data["ONS ALTIN"];
+
+      const usd = parseNum(usdObj && (usdObj["Satış"] || usdObj["Alış"]));
+      const eur = parseNum(eurObj && (eurObj["Satış"] || eurObj["Alış"]));
+      const gram = parseNum(gramObj && (gramObj["Satış"] || gramObj["Alış"]));
+
+      if (!usd || !eur || !gram) throw new Error("Eksik Truncgil verisi");
+
+      const ceyrek = parseNum(ceyrekObj && (ceyrekObj["Satış"] || ceyrekObj["Alış"])) || gram * 1.635;
+      const yarim = parseNum(yarimObj && (yarimObj["Satış"] || yarimObj["Alış"])) || ceyrek * 2;
+      const tam = parseNum(tamObj && (tamObj["Satış"] || tamObj["Alış"])) || yarim * 2;
+      const ons = parseNum(onsObj && (onsObj["Satış"] || onsObj["Alış"])) || (gram * 31.1034768) / usd;
+
+      const pct = (obj) => {
+        const raw = obj && (obj["Değişim"] || obj["Degisim"]);
+        if (!raw) return 0;
+        const n = parseFloat(String(raw).replace("%", "").replace(",", ".").trim());
+        return Number.isFinite(n) ? n : 0;
+      };
+
+      return {
+        provider: "Truncgil Finans",
+        rates: [
+          { id: "USD", name: "Dolar / TL", short: "USD/TRY", unit: "₺", price: usd, change: pct(usdObj) },
+          { id: "EUR", name: "Euro / TL", short: "EUR/TRY", unit: "₺", price: eur, change: pct(eurObj) },
+          { id: "GRAM_ALTIN", name: "Gram Altın", short: "GRAM ALTIN", unit: "₺", price: gram, change: pct(gramObj), isGold: true },
+          { id: "CEYREK_ALTIN", name: "Çeyrek Altın", short: "ÇEYREK", unit: "₺", price: ceyrek, change: pct(ceyrekObj), isGold: true },
+          { id: "YARIM_ALTIN", name: "Yarım Altın", short: "YARIM", unit: "₺", price: yarim, change: pct(yarimObj), isGold: true },
+          { id: "TAM_ALTIN", name: "Tam Altın", short: "TAM / CUM.", unit: "₺", price: tam, change: pct(tamObj), isGold: true },
+          { id: "ONS_ALTIN", name: "Ons Altın", short: "XAU/USD", unit: "$", price: ons, change: pct(onsObj), isGold: true }
+        ]
+      };
+    }
+
+    // 2. Yedek Kaynak: GenelPara API
+    async function tryGenelPara() {
+      const data = await fetchWithTimeout("https://api.genelpara.com/embed/altin.json");
+      const usdObj = data["USD"];
+      const eurObj = data["EUR"];
+      const gramObj = data["GA"];
+
+      const usd = parseNum(usdObj && usdObj.satis);
+      const eur = parseNum(eurObj && eurObj.satis);
+      const gram = parseNum(gramObj && gramObj.satis);
+
+      if (!usd || !eur || !gram) throw new Error("Eksik GenelPara verisi");
+
+      const ceyrek = parseNum(data["C"] && data["C"].satis) || gram * 1.635;
+      const yarim = parseNum(data["Y"] && data["Y"].satis) || ceyrek * 2;
+      const tam = parseNum(data["T"] && data["T"].satis) || yarim * 2;
+      const ons = parseNum(data["ONS"] && data["ONS"].satis) || (gram * 31.1034768) / usd;
+
+      const pct = (o) => {
+        const n = parseFloat(String((o && o.degisim) || "0").replace(",", "."));
+        return Number.isFinite(n) ? n : 0;
+      };
+
+      return {
+        provider: "GenelPara",
+        rates: [
+          { id: "USD", name: "Dolar / TL", short: "USD/TRY", unit: "₺", price: usd, change: pct(usdObj) },
+          { id: "EUR", name: "Euro / TL", short: "EUR/TRY", unit: "₺", price: eur, change: pct(eurObj) },
+          { id: "GRAM_ALTIN", name: "Gram Altın", short: "GRAM ALTIN", unit: "₺", price: gram, change: pct(gramObj), isGold: true },
+          { id: "CEYREK_ALTIN", name: "Çeyrek Altın", short: "ÇEYREK", unit: "₺", price: ceyrek, change: pct(data["C"]), isGold: true },
+          { id: "YARIM_ALTIN", name: "Yarım Altın", short: "YARIM", unit: "₺", price: yarim, change: pct(data["Y"]), isGold: true },
+          { id: "TAM_ALTIN", name: "Tam Altın", short: "TAM / CUM.", unit: "₺", price: tam, change: pct(data["T"]), isGold: true },
+          { id: "ONS_ALTIN", name: "Ons Altın", short: "XAU/USD", unit: "$", price: ons, change: pct(data["ONS"]), isGold: true }
+        ]
+      };
+    }
+
+    // 3. Üçüncül Yedek: Frankfurter (EUR/USD) + Hesaplanan Altın Karşılığı
+    async function tryFrankfurterFallback() {
+      const fx = await fetchWithTimeout("https://api.frankfurter.app/latest?from=USD&to=TRY,EUR");
+      const usdTry = parseNum(fx && fx.rates && fx.rates.TRY);
+      const eurPerUsd = parseNum(fx && fx.rates && fx.rates.EUR);
+      if (!usdTry || !eurPerUsd) throw new Error("Frankfurter hatası");
+      const eurTry = usdTry / eurPerUsd;
+
+      const prevOns = (state.rates.find(r => r.id === "ONS_ALTIN") || {}).price || 2674.50;
+      const gramTry = (prevOns * usdTry) / 31.1034768;
+      const ceyrekTry = gramTry * 1.635;
+      const yarimTry = ceyrekTry * 2;
+      const tamTry = yarimTry * 2;
+
+      return {
+        provider: "Frankfurter FX",
+        rates: [
+          { id: "USD", name: "Dolar / TL", short: "USD/TRY", unit: "₺", price: usdTry, change: 0 },
+          { id: "EUR", name: "Euro / TL", short: "EUR/TRY", unit: "₺", price: eurTry, change: 0 },
+          { id: "GRAM_ALTIN", name: "Gram Altın", short: "GRAM ALTIN", unit: "₺", price: gramTry, change: 0, isGold: true },
+          { id: "CEYREK_ALTIN", name: "Çeyrek Altın", short: "ÇEYREK", unit: "₺", price: ceyrekTry, change: 0, isGold: true },
+          { id: "YARIM_ALTIN", name: "Yarım Altın", short: "YARIM", unit: "₺", price: yarimTry, change: 0, isGold: true },
+          { id: "TAM_ALTIN", name: "Tam Altın", short: "TAM / CUM.", unit: "₺", price: tamTry, change: 0, isGold: true },
+          { id: "ONS_ALTIN", name: "Ons Altın", short: "XAU/USD", unit: "$", price: prevOns, change: 0, isGold: true }
+        ]
+      };
+    }
+
+    function checkAlerts() {
+      if (!Array.isArray(state.alerts) || !state.alerts.length) return;
+      let modified = false;
+      for (const al of state.alerts) {
+        if (al.triggered) continue;
+        const rate = state.rates.find(r => r.id === al.assetId);
+        if (!rate) continue;
+        const hit = al.dir === "above" ? rate.price >= al.target : rate.price <= al.target;
+        if (hit) {
+          al.triggered = true;
+          modified = true;
+          const msg = `${rate.name} hedefe ulaştı: ${formatPrice(rate.price, rate.unit)}`;
+          showToast(msg);
+          if ("Notification" in window && Notification.permission === "granted") {
+            try {
+              new Notification("FinansRadar Hedef Alarmı", { body: msg });
+            } catch (_) {}
+          }
+        }
+      }
+      if (modified) saveState();
+    }
+
+    async function refreshMarkets(manual = false) {
+      if (isLoading) return;
+      isLoading = true;
+      updateHeader();
+      render();
+
+      const btn = document.getElementById("refreshBtn");
+      btn.classList.add("spinning");
+
+      let result = null;
+      for (const fn of [tryTruncgil, tryGenelPara, tryFrankfurterFallback]) {
+        try {
+          result = await fn();
+          break;
+        } catch (_) {}
+      }
+
+      isLoading = false;
+      btn.classList.remove("spinning");
+
+      if (result && Array.isArray(result.rates)) {
+        state.rates = result.rates;
+        state.lastUpdate = new Date().toISOString();
+        state.providerLabel = result.provider;
+        saveState();
+        checkAlerts();
+        render();
+        if (manual) showToast(`${result.provider} verileri güncellendi`);
+      } else {
+        state.lastUpdate = state.lastUpdate || new Date().toISOString();
+        state.providerLabel = "Önbellek modu";
+        saveState();
+        render();
+        if (manual) showToast("Bağlantı kurulamadı; kayıtlı veriler gösteriliyor");
+      }
+    }
+
+    async function askNotification() {
+      if (!("Notification" in window)) {
+        showToast("Bildirim bu ortamda desteklenmiyor");
+        return;
+      }
+      if (Notification.permission === "granted") {
+        showToast("Bildirimler zaten aktif");
+        return;
+      }
+      try {
+        const p = await Notification.requestPermission();
+        updateAlertBtn();
+        showToast(p === "granted" ? "Fiyat alarm bildirimleri açıldı" : "Bildirim izni verilmedi");
+      } catch (_) {
+        showToast("Bildirim izni alınamadı");
+      }
+    }
+
+    function formatPrice(num, unit = "₺") {
+      const formatted = Number(num).toLocaleString("tr-TR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return unit === "$" ? `$${formatted}` : `${formatted} ₺`;
+    }
+
+    function formatChange(chg) {
+      const n = Number(chg) || 0;
+      if (n > 0) return { cls: "change-up", txt: `%+${n.toFixed(2)}` };
+      if (n < 0) return { cls: "change-down", txt: `%${n.toFixed(2)}` };
+      return { cls: "change-flat", txt: "%0.00" };
+    }
+
+    function renderMarketsTab() {
+      const fx = state.rates.filter(r => r.id === "USD" || r.id === "EUR");
+      const gold = state.rates.filter(r => r.isGold);
+      const dotCls = isLoading ? "live-dot loading" : "live-dot";
+
+      const cardHtml = (r) => {
+        const chg = formatChange(r.change);
+        return `
+          <div class="rate-card ${r.isGold ? "gold-highlight" : ""}" data-calc-id="${r.id}">
+            <div class="rate-head">
+              <span class="rate-code">${r.short}</span>
+              <span class="change-pill ${chg.cls}">${chg.txt}</span>
+            </div>
+            <div class="rate-val">${formatPrice(r.price, r.unit)}</div>
+            <div class="rate-sub">
+              <span>${r.name}</span>
+              <span>Çevir →</span>
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="status-strip">
+          <span><span class="${dotCls}"></span>${isLoading ? "Canlı fiyatlar çekiliyor..." : "Otomatik 60 sn güncelleme"}</span>
+          <span>${state.providerLabel}</span>
+        </div>
+
+        <div class="section-title">
+          <span>Döviz Kurları (Türkiye)</span>
+          <span>TL Karşılığı</span>
+        </div>
+        <div class="grid-2">${fx.map(cardHtml).join("")}</div>
+
+        <div class="section-title">
+          <span>Altın Fiyatları</span>
+          <span>Gram · Çeyrek · Ons</span>
+        </div>
+        <div class="grid-2">${gold.map(cardHtml).join("")}</div>
+      `;
+    }
+
+    function renderCalcTab() {
+      const selected = state.rates.find(r => r.id === calcAsset) || state.rates[0];
+      const usdRate = (state.rates.find(r => r.id === "USD") || {}).price || 34.85;
+      const amt = Math.max(0, Number(calcAmount) || 0);
+      const finalTl = selected.id === "ONS_ALTIN"
+        ? amt * selected.price * usdRate
+        : amt * selected.price;
+
+      return `
+        <div class="panel">
+          <div style="font-size:15px; font-weight:700; margin-bottom:10px;">Anlık Değer Hesaplayıcı</div>
+          <div class="field-row">
+            <input type="number" min="0" step="any" class="input" id="calcAmountInput" value="${calcAmount}" placeholder="Miktar" />
+            <select class="select" id="calcAssetSelect">
+              ${state.rates.map(r => `<option value="${r.id}" ${r.id === calcAsset ? "selected" : ""}>${r.short}</option>`).join("")}
+            </select>
+          </div>
+          <div class="calc-result" id="calcResultBox">
+            <div>
+              <div style="font-size:11.5px; color:var(--text-sec);">${amt} ${selected.name}</div>
+              <div style="font-size:11px; color:var(--text-mut);">Birim: ${formatPrice(selected.price, selected.unit)}</div>
+            </div>
+            <div class="calc-big">${formatPrice(finalTl, "₺")}</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="font-size:13.5px; font-weight:700; margin-bottom:8px;">Hızlı Tutar Seçimi</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${[1, 5, 10, 50, 100, 500].map(q => `
+              <button class="btn btn-ghost quick-amt" data-q="${q}">${q} birim</button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateCalcResultOnly() {
+      const box = document.getElementById("calcResultBox");
+      if (!box) return;
+      const selected = state.rates.find(r => r.id === calcAsset) || state.rates[0];
+      const usdRate = (state.rates.find(r => r.id === "USD") || {}).price || 34.85;
+      const amt = Math.max(0, Number(calcAmount) || 0);
+      const finalTl = selected.id === "ONS_ALTIN"
+        ? amt * selected.price * usdRate
+        : amt * selected.price;
+
+      box.innerHTML = `
+        <div>
+          <div style="font-size:11.5px; color:var(--text-sec);">${amt} ${selected.name}</div>
+          <div style="font-size:11px; color:var(--text-mut);">Birim: ${formatPrice(selected.price, selected.unit)}</div>
+        </div>
+        <div class="calc-big">${formatPrice(finalTl, "₺")}</div>
+      `;
+    }
+
+    function renderAlertsTab() {
+      return `
+        <div class="panel">
+          <div style="font-size:15px; font-weight:700; margin-bottom:10px;">Yeni Fiyat Alarmı Kur</div>
+          <div class="field-row">
+            <select class="select" id="alertAsset">
+              ${state.rates.map(r => `<option value="${r.id}">${r.name} (${formatPrice(r.price, r.unit)})</option>`).join("")}
+            </select>
+            <select class="select" id="alertDir">
+              <option value="above">Üstüne çıkarsa</option>
+              <option value="below">Altına inerse</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <input type="number" min="0.01" step="any" class="input" id="alertTarget" placeholder="Hedef fiyat (örn: 3150)" />
+            <button class="btn btn-gold" id="addAlertBtn">Ekle</button>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <span>Aktif & Tetiklenen Alarmlar</span>
+          <span>${state.alerts.length} adet</span>
+        </div>
+
+        ${state.alerts.length ? state.alerts.map(a => {
+          const r = state.rates.find(x => x.id === a.assetId) || { name: a.assetId, unit: "₺" };
+          return `
+            <div class="alert-item ${a.triggered ? "triggered" : ""}">
+              <div>
+                <div style="font-weight:700;">${r.name} · ${a.dir === "above" ? "≥" : "≤"} ${formatPrice(a.target, r.unit)}</div>
+                <div style="font-size:11px; color:var(--text-sec);">${a.triggered ? "✓ Hedef gerçekleşti" : "Beklemede"}</div>
+              </div>
+              <button class="del-btn" data-del-alert="${a.id}">Sil</button>
+            </div>
+          `;
+        }).join("") : `
+          <div class="panel" style="text-align:center; color:var(--text-sec); font-size:13px;">
+            Henüz fiyat alarmı eklenmedi. Yukarıdan hedef fiyat belirleyebilirsin.
+          </div>
+        `}
+      `;
+    }
+
+    function render() {
+      const main = document.getElementById("mainView");
+      if (activeTab === "markets") {
+        main.innerHTML = renderMarketsTab();
+        main.querySelectorAll("[data-calc-id]").forEach(card => {
+          card.addEventListener("click", () => {
+            calcAsset = card.dataset.calcId;
+            calcAmount = 1;
+            switchTab("calc");
+          });
+        });
+      } else if (activeTab === "calc") {
+        main.innerHTML = renderCalcTab();
+        const amtEl = document.getElementById("calcAmountInput");
+        const selEl = document.getElementById("calcAssetSelect");
+        amtEl.addEventListener("input", () => {
+          calcAmount = Math.max(0, parseFloat(amtEl.value) || 0);
+          updateCalcResultOnly();
+        });
+        selEl.addEventListener("change", () => {
+          calcAsset = selEl.value;
+          updateCalcResultOnly();
+        });
+        main.querySelectorAll(".quick-amt").forEach(b => {
+          b.addEventListener("click", () => {
+            calcAmount = parseFloat(b.dataset.q) || 1;
+            amtEl.value = calcAmount;
+            updateCalcResultOnly();
+          });
+        });
+      } else {
+        main.innerHTML = renderAlertsTab();
+        document.getElementById("addAlertBtn").addEventListener("click", () => {
+          const assetId = document.getElementById("alertAsset").value;
+          const dir = document.getElementById("alertDir").value;
+          const target = parseFloat(document.getElementById("alertTarget").value);
+          if (!Number.isFinite(target) || target <= 0) {
+            showToast("Geçerli bir hedef fiyat gir");
+            return;
+          }
+          state.alerts.unshift({
+            id: "al-" + Date.now(),
+            assetId,
+            dir,
+            target,
+            triggered: false
+          });
+          saveState();
+          checkAlerts();
+          render();
+          showToast("Fiyat alarmı eklendi");
+        });
+        main.querySelectorAll("[data-del-alert]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.alerts = state.alerts.filter(x => x.id !== btn.dataset.delAlert);
+            saveState();
+            render();
+            showToast("Alarm silindi");
+          });
+        });
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      render();
+      document.getElementById("mainView").scrollTop = 0;
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    });
+    document.getElementById("refreshBtn").addEventListener("click", () => refreshMarkets(true));
+    document.getElementById("alertPermBtn").addEventListener("click", askNotification);
+
+    updateHeader();
+    updateAlertBtn();
+    render();
+    refreshMarkets(false);
+    setInterval(() => refreshMarkets(false), REFRESH_MS);
+  </script>
+</body>
+</html>
