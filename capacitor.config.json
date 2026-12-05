@@ -1,0 +1,14 @@
+{
+  "appId": "com.fikret.finansradar",
+  "appName": "FinansRadar",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#090d14"
+  }
+}
